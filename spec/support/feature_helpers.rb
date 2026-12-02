@@ -503,7 +503,9 @@ module FeatureHelpers
     visit live_form_link
 
     logger.info "And I choose to continue filling in my saved form"
-    choose_save_and_return_start_option(start_new_form: false)
+    expect(page).to have_css "h1", text: "Do you want to start a new form"
+    choose "No, continue filling in a saved form", visible: false
+    click_button "Continue"
 
     logger.info "Then I am asked to sign in with GOV.UK One Login"
     expect(page).to have_css "h1", text: "Sign in to your GOV.UK One Login"
@@ -620,20 +622,8 @@ module FeatureHelpers
   def start_new_form_if_save_and_return_enabled
     return unless save_and_return_enabled?
 
-    choose_save_and_return_start_option(start_new_form: true)
-  end
-
-  # TODO: remove support for the old content once the new content has been deployed to all environments
-  def choose_save_and_return_start_option(start_new_form:)
-    heading = find("h1", text: /\A(What do you want to do\?|Do you want to start a new form\?)\z/)
-
-    label = if heading.text == "Do you want to start a new form?"
-              start_new_form ? "Yes, start a new form" : "No, continue filling in a saved form"
-            else
-              start_new_form ? "Start a new form" : "Continue filling in a saved form"
-            end
-
-    choose label, visible: false
+    expect(page).to have_css "h1", text: "Do you want to start a new form"
+    choose "Yes, start a new form", visible: false
     click_button "Continue"
   end
 
