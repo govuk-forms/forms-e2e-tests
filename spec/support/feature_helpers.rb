@@ -631,6 +631,7 @@ module FeatureHelpers
     expect(page).to have_current_path(%r{\Ahttps://signin(?:\.integration)?\.account\.gov\.uk}, url: true)
     click_button "Sign in"
 
+    # rubocop:disable Capybara/SpecificActions
     find_field(type: "email", visible: true).set(Settings.govuk_one_login.user_email)
     find('button[type="submit"]').click
 
@@ -639,6 +640,7 @@ module FeatureHelpers
 
     find('input[autocomplete="one-time-code"]', visible: true).set(generate_one_login_otp)
     find('button[type="submit"]').click
+    # rubocop:enable Capybara/SpecificActions
 
     if page.has_text? "Set up a passkey"
       click_button "Skip for now"
