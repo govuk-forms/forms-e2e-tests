@@ -271,7 +271,7 @@ module FeatureHelpers
     click_button "Save and continue"
 
     expect(page).to have_css "h1", text: "Confirmation code sent"
-    expect(page.find("main")).to have_content test_email_address
+    expect(page.find("main")).to have_text test_email_address
 
     click_link "Enter the email address confirmation code"
 
@@ -317,9 +317,9 @@ module FeatureHelpers
       choose "Yes", visible: false
       click_button "Continue"
 
-      expect(page.find(".govuk-notification-banner")).to have_content "The draft form, ‘#{form_name}’, has been deleted"
+      expect(page.find(".govuk-notification-banner")).to have_text "The draft form, ‘#{form_name}’, has been deleted"
       if page.has_css?(".govuk-table")
-        expect(page.find(".govuk-table")).not_to have_content form_name
+        expect(page.find(".govuk-table")).to have_no_text form_name
       end
     end
   end
@@ -335,7 +335,7 @@ module FeatureHelpers
 
     unless skip_file_upload?
       logger.info "And I can upload a file"
-      expect(page).to have_content "Upload a file"
+      expect(page).to have_text "Upload a file"
       logger.info "Then I can upload a file"
       upload_a_file
     end
@@ -362,13 +362,13 @@ module FeatureHelpers
       logger.info "And I choose the 'yes' branch"
       answer_selection_question("Yes")
 
-      expect(page).to have_content alternate_question_text
+      expect(page).to have_text alternate_question_text
       answer_single_line(answer_text)
     else
       logger.info "And I choose the 'no' branch"
       answer_selection_question("No")
 
-      expect(page).to have_content question_text
+      expect(page).to have_text question_text
       answer_single_line(answer_text)
     end
     # rubocop:enable Style/IdenticalConditionalBranches
@@ -393,19 +393,19 @@ module FeatureHelpers
     end
 
     logger.info "Then I can check my answers before I submit them"
-    expect(page).to have_content "Check your answers before submitting your form"
-    expect(page).to have_content "What is your favourite colour?"
-    expect(page).to have_content "Yellow"
+    expect(page).to have_text "Check your answers before submitting your form"
+    expect(page).to have_text "What is your favourite colour?"
+    expect(page).to have_text "Yellow"
 
-    expect(page).to have_content selection_question
+    expect(page).to have_text selection_question
     if yes_branch
-      expect(page).to have_content "Yes"
-      expect(page).to have_content alternate_question_text
+      expect(page).to have_text "Yes"
+      expect(page).to have_text alternate_question_text
     else
-      expect(page).to have_content "No"
-      expect(page).to have_content question_text
+      expect(page).to have_text "No"
+      expect(page).to have_text question_text
 
-      expect(page).to have_content answer_text
+      expect(page).to have_text answer_text
     end
 
     confirmation_email_reference = nil
@@ -425,9 +425,9 @@ module FeatureHelpers
     click_button "Submit"
 
     logger.info "Then I can see that my answers have been submitted"
-    expect(page).to have_content "Your form has been submitted"
+    expect(page).to have_text "Your form has been submitted"
 
-    submission_reference = page.find("#submission-reference").text
+    submission_reference = page.find_by_id("submission-reference").text
 
     if copy_of_answers
       logger.info "When I click the button to sign out"
@@ -486,7 +486,7 @@ module FeatureHelpers
     sign_in_to_one_login
 
     logger.info "And I can see my progress has been saved"
-    expect(page).to have_content "Your progress has been saved"
+    expect(page).to have_text "Your progress has been saved"
 
     logger.info "When I sign out of GOV.UK One Login"
     sign_out_of_one_login_from_header
@@ -497,7 +497,7 @@ module FeatureHelpers
     start_new_form_if_save_and_return_enabled
     upload_a_file unless skip_file_upload?
     expect(page).to have_css "h1", text: "What is your favourite colour?"
-    expect(page).not_to have_checked_field "None of the above", visible: :all
+    expect(page).to have_no_checked_field "None of the above", visible: :all
 
     logger.info "And I come back to the form later"
     visit live_form_link
@@ -515,8 +515,8 @@ module FeatureHelpers
 
     logger.info "And I can see the answers I saved"
     unless skip_file_upload?
-      expect(page).to have_content "Check your uploaded file"
-      expect(page).to have_content File.basename(test_file)
+      expect(page).to have_text "Check your uploaded file"
+      expect(page).to have_text File.basename(test_file)
       click_button "Continue"
     end
 
@@ -528,15 +528,15 @@ module FeatureHelpers
     visit live_form_link
 
     logger.info "And I can upload a file"
-    expect(page).to have_content "Upload a file"
+    expect(page).to have_text "Upload a file"
     logger.info "When I upload a file"
     upload_a_file
 
-    expect(page).to have_content "Check your answers before submitting your form"
+    expect(page).to have_text "Check your answers before submitting your form"
     choose "No"
     click_button "Submit"
 
-    expect(page).to have_content "Your form has been submitted"
+    expect(page).to have_text "Your form has been submitted"
   end
 
   def check_submission(submission_reference)
@@ -582,14 +582,14 @@ module FeatureHelpers
     answer_single_line(answer_text)
 
     logger.info "Then I can check my answers before I submit them"
-    expect(page).to have_content "Check your answers before submitting your form"
-    expect(page).to have_content answer_text
+    expect(page).to have_text "Check your answers before submitting your form"
+    expect(page).to have_text answer_text
 
     choose "No", visible: false
     click_button "Submit"
 
-    expect(page).to have_content "Your form has been submitted"
-    reference_number = page.find("#submission-reference").text
+    expect(page).to have_text "Your form has been submitted"
+    reference_number = page.find_by_id("submission-reference").text
 
     logger.info
     logger.info "As a form processor"
@@ -598,8 +598,8 @@ module FeatureHelpers
 
     file_in_s3 = get_submission_from_s3(reference_number, form_id)
 
-    expect(file_in_s3).to have_content reference_number
-    expect(file_in_s3).to have_content "test name"
+    expect(file_in_s3).to have_text reference_number
+    expect(file_in_s3).to have_text "test name"
   end
 
   def answer_single_line(text)
@@ -615,7 +615,7 @@ module FeatureHelpers
   def upload_a_file
     attach_file test_file, make_visible: true
     click_button "Continue"
-    expect(page).to have_content "Your file has been uploaded", wait: 1 * SECONDS_PER_MINUTE # file uploads can take a long time
+    expect(page).to have_text "Your file has been uploaded", wait: 1 * SECONDS_PER_MINUTE # file uploads can take a long time
     click_button "Continue"
   end
 
@@ -631,10 +631,10 @@ module FeatureHelpers
     expect(page).to have_current_path(%r{\Ahttps://signin(?:\.integration)?\.account\.gov\.uk}, url: true)
     click_button "Sign in"
 
-    find('input[type="email"]', visible: true).set(Settings.govuk_one_login.user_email)
+    find_field(type: "email", visible: true).set(Settings.govuk_one_login.user_email)
     find('button[type="submit"]').click
 
-    find('input[type="password"]', visible: true).set(Settings.govuk_one_login.user_password)
+    find_field(type: "password", visible: true).set(Settings.govuk_one_login.user_password)
     find('button[type="submit"]').click
 
     find('input[autocomplete="one-time-code"]', visible: true).set(generate_one_login_otp)
@@ -647,7 +647,7 @@ module FeatureHelpers
 
   def expect_to_be_signed_out_of_one_login
     logger.info "Then I am see the 'You have signed out' page of GOV.UK One Login"
-    expect(page).to have_content "You have signed out"
+    expect(page).to have_text "You have signed out"
 
     logger.info "And I am signed out of GOV.UK One Login"
     # if we are still signed in this link not make us sign in again
@@ -784,7 +784,7 @@ module FeatureHelpers
 
   def visit_end_to_end_tests_group
     visit_group Settings.end_to_end_tests.group_name
-    expect(page).to have_content "Active group"
+    expect(page).to have_text "Active group"
   end
 
   def visit_group(group_name)
