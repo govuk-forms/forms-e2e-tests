@@ -30,19 +30,19 @@ feature "Runner Smoke Test", type: :feature do
       fill_in(class: "govuk-input", with: answer_for(question_type))
       click_button "Continue"
 
-      expect(page).to have_no_content("There is a problem")
+      expect(page).to have_no_text("There is a problem")
       expect(page.current_url).not_to eq(current_page), "On the same page after clicking 'Continue'"
 
       question_number += 1
     end
 
     logger.info "Confirming answers"
-    expect(page).to have_content("Check your answers before submitting your form")
+    expect(page).to have_text("Check your answers before submitting your form")
 
     choose "No", visible: false
     click_button "Submit"
     logger.info "Submitted answers"
-    expect(page).to have_content("Your form has been submitted")
+    expect(page).to have_text("Your form has been submitted")
     logger.info "Test complete"
   end
 end
